@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuestro calendario de adviento</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Mountains+of+Christmas:wght@700&family=Newsreader:ital,wght@0,400;1,400&display=swap">
+<style>
+:root{--rojo:#c8283c;--verde:#1f7a4d;--oro:#f5c84c;--nieve:#f7f9ff;--crema:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--nieve);font-family:"Newsreader",Georgia,serif;font-size:18px;line-height:1.55;padding:0 16px 170px;background:radial-gradient(ellipse at top,#134a44 0%,#0a2a2c 45%,#06161c 100%) fixed}
+h1,h2,.num{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+#nieve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.luces{display:flex;justify-content:space-around;max-width:900px;margin:0 auto;padding:6px 0 0;position:relative;z-index:1;border-top:3px solid #0c1a18;border-radius:0 0 50% 50%/0 0 14px 14px}
+.luces span{width:12px;height:18px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;margin-top:6px;animation:parpadeo 1.6s ease-in-out infinite}
+.luces span:nth-child(4n+1){background:#ff4d5e;color:#ff4d5e}
+.luces span:nth-child(4n+2){background:var(--oro);color:var(--oro);animation-delay:.4s}
+.luces span:nth-child(4n+3){background:#5ee08f;color:#5ee08f;animation-delay:.8s}
+.luces span:nth-child(4n){background:#6db8ff;color:#6db8ff;animation-delay:1.2s}
+@keyframes parpadeo{0%,100%{opacity:.35;box-shadow:0 0 2px currentColor}50%{opacity:1;box-shadow:0 0 14px 3px currentColor}}
+header,main{position:relative;z-index:1}
+header{text-align:center;max-width:600px;margin:22px auto 26px}
+h1{font-family:"Mountains of Christmas","Bricolage Grotesque",cursive;font-size:clamp(38px,9vw,64px);margin:0;line-height:1.05;text-shadow:0 3px 0 #7d1423}
+header p{margin:6px 0 0;opacity:.85}
+main{max-width:460px;margin:0 auto}
+#camino{position:absolute;left:0;top:0;width:100%;pointer-events:none;overflow:visible}
+.caja.pos{position:absolute;width:clamp(80px,25vw,104px);translate:-50% 0;rotate:var(--rot)}
+.caja.pos.hoy{width:clamp(96px,29vw,122px)}
+.caja{position:relative;aspect-ratio:1;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.caja:focus-visible{outline:3px solid var(--oro);outline-offset:2px;border-radius:8px}
+.cuerpo,.tapa{position:absolute;background:var(--c)}
+.cuerpo{left:9%;right:9%;bottom:5%;height:56%;border-radius:2px 2px 7px 7px;box-shadow:inset -6px 0 0 rgba(0,0,0,.12)}
+.tapa{left:4%;right:4%;bottom:59%;height:22%;border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.2);transition:transform .7s cubic-bezier(.3,1.6,.5,1);transform-origin:left bottom;z-index:2}
+.cuerpo::before,.tapa::before{content:"";position:absolute;left:50%;width:18%;transform:translateX(-50%);top:0;bottom:0;background:var(--lazo)}
+.tapa::after{content:"";position:absolute;left:50%;bottom:92%;width:42%;height:105%;transform:translateX(-50%);border:5px solid var(--lazo);border-radius:50% 50% 8px 8px/90% 90% 8px 8px;border-bottom:0}
+.cuerpo b{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(18px,4.6vw,28px)/1 "Bricolage Grotesque",system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);z-index:1}
+.cuerpo b i{font-style:normal;background:var(--c);padding:2px 7px;border-radius:6px}
+.caja.cerrada{filter:saturate(.3) brightness(.65)}
+.caja.cerrada:hover{animation:temblor .4s}
+.caja.hoy{animation:salto 1.6s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(245,200,76,.8))}
+.caja.abierta .tapa{transform:translate(18%,-85%) rotate(24deg)}
+.caja.abierta .cuerpo{background:linear-gradient(to bottom,#ffe9a8 0,var(--c) 38%);box-shadow:inset -6px 0 0 rgba(0,0,0,.12),0 -6px 14px rgba(255,220,120,.7)}
+@keyframes salto{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px) rotate(-3deg)}65%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes temblor{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#aviso{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:var(--crema);color:#2a1a1a;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;z-index:20;pointer-events:none;font-size:16px;text-align:center}
+#aviso.ver{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(92vw,480px);width:100%;background:var(--crema);color:#2a1a1a;border-top:10px solid var(--rojo);box-shadow:0 0 0 3px var(--oro),0 20px 60px rgba(0,0,0,.6)}
+dialog[open]{animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+dialog::backdrop{background:rgba(3,12,14,.82)}
+@keyframes pop{from{transform:scale(.5) rotate(-4deg);opacity:0}}
+.contenido{padding:22px 24px 8px}
+.contenido .num{color:var(--rojo);font-size:15px;font-weight:500;margin:0}
+.contenido h2{margin:2px 0 12px;font-size:28px;line-height:1.15;color:var(--verde)}
+.contenido img,.contenido video{width:100%;border-radius:8px;margin:8px 0;display:block;border:4px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.contenido audio{width:100%;margin:8px 0}
+.contenido a.boton{display:inline-block;margin-top:10px;background:var(--rojo);color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500}
+.cerrar{display:block;margin:12px 24px 22px auto;background:none;border:2px solid var(--verde);color:var(--verde);border-radius:8px;padding:8px 18px;font:inherit;cursor:pointer}
+.confeti{position:fixed;left:0;top:0;width:9px;height:13px;z-index:30;pointer-events:none;border-radius:2px}
+#santa{position:fixed;top:11vh;left:0;width:clamp(230px,40vw,350px);z-index:0;pointer-events:none;transform:translateX(-115%)}
+#santa svg{display:block;width:100%;animation:vaiven 2.2s ease-in-out infinite alternate;filter:drop-shadow(0 0 8px rgba(255,220,120,.35))}
+@keyframes vaiven{from{transform:translateY(-8px) rotate(-1.5deg)}to{transform:translateY(8px) rotate(1.5deg)}}
+.escena{position:fixed;left:0;bottom:0;width:100%;height:clamp(110px,18vh,160px);z-index:0;pointer-events:none}
+.musica{position:fixed;top:14px;right:14px;z-index:15;width:44px;height:44px;border-radius:50%;border:2px solid var(--oro);background:rgba(6,22,28,.75);color:var(--oro);font-size:22px;cursor:pointer}
+.musica.off{opacity:.55;text-decoration:line-through}
+.prueba{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;max-width:260px;margin:0 auto 24px;text-align:center;font-size:15px;opacity:.95}
+.prueba .caja{width:96px}
+.final{position:relative;z-index:1;text-align:center;max-width:460px;margin:34px auto 0}
+.final svg{width:min(78vw,300px);display:block;margin:0 auto;filter:brightness(.55) saturate(.6);transition:filter 1.4s;overflow:visible}
+.final.encendido svg{filter:none}
+.final h2{font-family:"Mountains of Christmas","Bricolage Grotesque",cursive;font-size:clamp(36px,10vw,56px);margin:10px 0 0;line-height:1.05;text-shadow:0 3px 0 #7d1423}
+.final p{margin:6px 0 0;opacity:.85}
+.estrella{transform-box:fill-box;transform-origin:center}
+.final.encendido .estrella{filter:drop-shadow(0 0 8px #ffe27a);animation:pulso 2s ease-in-out infinite}
+.luz{opacity:0}
+.final.encendido .luz{opacity:1;animation:titila 1.8s ease-in-out infinite}
+.luz:nth-of-type(odd){animation-delay:.7s}.luz:nth-of-type(3n){animation-delay:1.2s}
+@keyframes pulso{50%{transform:scale(1.18)}}
+@keyframes titila{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.final.encendido .estrella,.final.encendido .luz{animation:none}#santa{display:none}.caja.hoy,.luces span{animation:none}.tapa{transition:none}dialog[open]{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="arbol" viewBox="0 0 60 90"><rect x="26" y="76" width="8" height="14" fill="#5a3a22"/>
+    <polygon points="30,2 48,32 12,32" fill="#17724f"/><polygon points="30,22 53,56 7,56" fill="#1b8a5f"/><polygon points="30,44 58,80 2,80" fill="#17724f"/>
+    <polygon points="30,2 36,12 24,12" fill="#fff"/><polygon points="30,22 39,36 21,36" fill="#fff" opacity=".9"/>
+    <circle cx="22" cy="62" r="2.5" fill="#f5c84c"/><circle cx="40" cy="68" r="2.5" fill="#ff6b7a"/><circle cx="30" cy="50" r="2.5" fill="#6db8ff"/></symbol>
+  <symbol id="reno" viewBox="0 0 60 50"><g fill="currentColor" stroke="currentColor">
+    <ellipse cx="25" cy="27" rx="17" ry="9" stroke="none"/><polygon points="36,24 43,11 49,15 43,32" stroke="none"/>
+    <ellipse cx="50" cy="13" rx="6.5" ry="4.5" stroke="none" transform="rotate(20 50 13)"/>
+    <path d="M13 34V47M19 35V47M32 35V47M38 33V46" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M47 9L45 1M45 4L41 2M50 8L53 1M52 4L56 3" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <circle cx="8" cy="22" r="3.5" stroke="none"/></g><circle cx="56" cy="15" r="2.4" fill="#ff3b4e"/></symbol>
+  <symbol id="trineo" viewBox="0 0 90 60">
+    <path d="M6 28Q4 46 20 47H72Q86 46 86 26L74 34H22Z" fill="#c8283c"/>
+    <path d="M2 53Q40 59 84 51Q92 49 88 41" fill="none" stroke="#f5c84c" stroke-width="3" stroke-linecap="round"/>
+    <path d="M24 47V54M60 47V53" stroke="#f5c84c" stroke-width="2.5"/>
+    <circle cx="19" cy="30" r="10" fill="#8a5a3c"/><ellipse cx="47" cy="33" rx="11" ry="12" fill="#e03a4e"/>
+    <circle cx="47" cy="17" r="6" fill="#f2c6a0"/><path d="M41 18Q47 31 53 18Z" fill="#fff"/>
+    <path d="M40 14Q47 -4 55 9L59 15Z" fill="#c8283c"/><rect x="40" y="12" width="14" height="4" rx="2" fill="#fff"/><circle cx="59" cy="15" r="3" fill="#fff"/></symbol>
+</defs></svg>
+<canvas id="nieve" aria-hidden="true"></canvas>
+<div id="santa" aria-hidden="true"><svg viewBox="0 0 330 80">
+  <path d="M122 38L84 42M188 38L152 38M252 38L218 38" stroke="#f5c84c" stroke-width="1.5" fill="none"/>
+  <use href="#trineo" x="0" y="16" width="90" height="60"/>
+  <use href="#reno" x="118" y="14" width="64" height="53" color="#c58a5a"/>
+  <use href="#reno" x="184" y="14" width="64" height="53" color="#b27a4c"/>
+  <use href="#reno" x="250" y="14" width="64" height="53" color="#c58a5a"/></svg></div>
+<svg class="escena" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <use href="#arbol" x="20" y="46" width="46" height="69"/><use href="#arbol" x="75" y="62" width="34" height="51"/><use href="#arbol" x="140" y="52" width="40" height="60"/>
+  <use href="#arbol" x="250" y="66" width="30" height="45"/><use href="#arbol" x="330" y="58" width="34" height="51"/>
+  <use href="#arbol" x="880" y="50" width="46" height="69"/><use href="#arbol" x="940" y="62" width="34" height="51"/><use href="#arbol" x="1010" y="44" width="50" height="75"/>
+  <use href="#arbol" x="1100" y="56" width="40" height="60"/><use href="#arbol" x="1150" y="66" width="32" height="48"/>
+  <path d="M0 150V118Q150 98 320 112T640 108T960 112T1200 100V150Z" fill="#e8eefc"/>
+  <use href="#reno" x="470" y="78" width="66" height="55" color="#8b5a3c"/>
+  <g transform="translate(900 0) scale(-1 1)"><use href="#reno" x="130" y="84" width="56" height="47" color="#7a4d33"/></g>
+</svg>
+<button class="musica off" id="musica" aria-label="Música de fondo" aria-pressed="false">♫</button>
+<div class="luces" id="luces" aria-hidden="true"></div>
+
+<header>
+  <h1 id="titulo"></h1>
+  <p id="subtitulo"></p>
+</header>
+<div class="prueba" id="prueba"></div>
+<main id="fachada"></main>
+<section class="final" id="final" aria-label="Final del calendario">
+  <svg viewBox="0 -26 240 292" aria-hidden="true">
+    <ellipse cx="120" cy="248" rx="112" ry="13" fill="#e8eefc" opacity=".95"/>
+    <use href="#arbol" x="40" y="6" width="160" height="240"/>
+    <circle class="luz" cx="120" cy="50" r="4.5" fill="#ff4d5e"/><circle class="luz" cx="100" cy="80" r="4.5" fill="#f5c84c"/><circle class="luz" cx="140" cy="80" r="4.5" fill="#6db8ff"/><circle class="luz" cx="95" cy="115" r="4.5" fill="#5ee08f"/><circle class="luz" cx="145" cy="115" r="4.5" fill="#ff4d5e"/><circle class="luz" cx="120" cy="135" r="4.5" fill="#f5c84c"/><circle class="luz" cx="75" cy="160" r="4.5" fill="#6db8ff"/><circle class="luz" cx="105" cy="175" r="4.5" fill="#ff4d5e"/><circle class="luz" cx="140" cy="175" r="4.5" fill="#5ee08f"/><circle class="luz" cx="170" cy="185" r="4.5" fill="#f5c84c"/><circle class="luz" cx="90" cy="205" r="4.5" fill="#f5c84c"/><circle class="luz" cx="150" cy="208" r="4.5" fill="#6db8ff"/><circle class="luz" cx="120" cy="195" r="4.5" fill="#ff4d5e"/>
+    <path class="estrella" d="M120 -10 L126 3 L140 4 L129 13 L133 26 L120 19 L107 26 L111 13 L100 4 L114 3Z" fill="#ffe27a"/>
+    <rect x="22" y="222" width="36" height="28" rx="2" fill="#c8283c"/><rect x="37" y="222" width="6" height="28" fill="#f5c84c"/><rect x="22" y="233" width="36" height="6" fill="#f5c84c"/>
+    <rect x="60" y="232" width="28" height="18" rx="2" fill="#1f7a4d"/><rect x="71" y="232" width="6" height="18" fill="#ff6b7a"/>
+    <rect x="150" y="234" width="26" height="16" rx="2" fill="#f5c84c"/><rect x="160" y="234" width="6" height="16" fill="#c8283c"/>
+    <rect x="178" y="220" width="40" height="30" rx="2" fill="#2f6fb5"/><rect x="195" y="220" width="6" height="30" fill="#f7f9ff"/><rect x="178" y="232" width="40" height="6" fill="#f7f9ff"/>
+  </svg>
+  <h2>¡Feliz Navidad!</h2>
+  <p id="finalTexto"></p>
+</section>
+<div id="aviso" role="status"></div>
+
+<dialog id="modal">
+  <div class="contenido" id="contenido"></div>
+  <button class="cerrar" id="cerrar">Cerrar</button>
+</dialog>
+
+<script>
+/* =====================================================
+   1) CONFIGURACIÓN: editá solo esta parte
+   ===================================================== */
+const NOMBRE = "Amor";          // cómo le decís
+const ANIO   = 2026;            // año del calendario (se habilita del 1 al 24 de diciembre)
+const MUSICA = "";              // opcional: tu propia canción, ej. "media/navidad.mp3". Vacío = usa un villancico incluido
+const CAJA_PRUEBA = true;       // poné false para sacar la caja de prueba antes de mandárselo
+
+/* Cada día puede tener: titulo, texto, foto, audio, video, link y botonLink.
+   Las fotos/audios/videos van en la carpeta "media" junto a este archivo.
+   Ejemplo: foto: "media/dia1.jpg". Lo que no uses, dejalo vacío o borralo. */
+const DIAS = {
+  1:  { titulo: "Empezó diciembre!", texto: "Otro diciembre junto a vos. El primer regalo vale por un heladito 🥰" },
+  2:  { titulo: "Una foto nuestra", texto: "Contale qué estaba pasando ese día.", foto: "" },
+  3:  { titulo: "Un audio para vos", texto: "Algo que te gusta de ella.", audio: "" },
+  4:  { titulo: "Vale por un desayuno", texto: "Canjeable cuando ella quiera." },
+  5:  { titulo: "Nuestra canción", texto: "Por qué la elegiste.", link: "", botonLink: "Escuchar" },
+  6:  { titulo: "Foto del año: enero", texto: "", foto: "" },
+  7:  { titulo: "Foto del año: febrero", texto: "", foto: "" },
+  8:  { titulo: "Foto del año: marzo", texto: "", foto: "" },
+  9:  { titulo: "Foto del año: abril", texto: "", foto: "" },
+  10: { titulo: "Foto del año: mayo", texto: "", foto: "" },
+  11: { titulo: "Foto del año: junio", texto: "", foto: "" },
+  12: { titulo: "Foto del año: julio", texto: "", foto: "" },
+  13: { titulo: "Foto del año: agosto", texto: "", foto: "" },
+  14: { titulo: "Foto del año: septiembre", texto: "", foto: "" },
+  15: { titulo: "Foto del año: octubre", texto: "", foto: "" },
+  16: { titulo: "Foto del año: noviembre", texto: "", foto: "" },
+  17: { titulo: "Foto del año: diciembre", texto: "", foto: "" },
+  18: { titulo: "Un video", texto: "Algo corto y ridículo.", video: "" },
+  19: { titulo: "Giftcard", texto: "Pegá acá el código o el link de la giftcard.", link: "", botonLink: "Canjear" },
+  20: { titulo: "Quiz: ¿cuánto nos conocemos?", texto: "Tres preguntas para hacerse hoy.", link: "" },
+  21: { titulo: "Una receta para cocinar juntos", texto: "" },
+  22: { titulo: "Cosas que quiero hacer el año que viene con vos", texto: "" },
+  23: { titulo: "Una carta", texto: "" },
+  24: { titulo: "Feliz Navidad", texto: "El regalo más grande va acá." }
+};
+
+/* =====================================================
+   2) CÓDIGO (no hace falta tocarlo)
+   Para probar todo sin esperar fechas, abrí la página con ?test al final de la URL.
+   ===================================================== */
+const modoPrueba = new URLSearchParams(location.search).has("test");
+const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ahora = new Date();
+const hoyDia = modoPrueba ? 24 : (ahora >= new Date(ANIO, 11, 25) ? 24 : (ahora >= new Date(ANIO, 11, 1) ? ahora.getDate() : 0));
+const faltan = Math.ceil((new Date(ANIO, 11, 25) - ahora) / 864e5);
+
+document.getElementById("titulo").textContent = "Para mi " + NOMBRE;
+document.getElementById("final").classList.toggle("encendido", hoyDia >= 24);
+document.getElementById("finalTexto").textContent = hoyDia >= 24 ? "Llegaste al final del camino y se encendió el árbol." : "Llegaste al final del camino. El árbol se enciende el 24 de diciembre.";
+document.getElementById("subtitulo").textContent = modoPrueba ? "Modo prueba: todo habilitado." :
+  faltan > 0 ? "Faltan " + faltan + (faltan === 1 ? " día" : " días") + " para Navidad. Cada día se abre una caja nueva." : "¡Feliz Navidad!";
+
+/* Guirnalda de luces */
+const luces = document.getElementById("luces");
+for (let i = 0; i < 16; i++) luces.appendChild(document.createElement("span"));
+
+/* Cajas */
+const PALETAS = [["#c8283c", "#f5c84c"], ["#1f7a4d", "#ff6b7a"], ["#f5c84c", "#c8283c"], ["#2f6fb5", "#f7f9ff"]];
+const fachada = document.getElementById("fachada");
+const modal = document.getElementById("modal");
+const contenido = document.getElementById("contenido");
+const aviso = document.getElementById("aviso");
+const FILA = 118;
+let cajaHoy = null;
+
+for (let d = 1; d <= 24; d++) {
+  const [c, lazo] = PALETAS[(d - 1) % 4];
+  const b = document.createElement("button");
+  b.className = "caja pos";
+  b.style.setProperty("--c", c);
+  b.style.setProperty("--lazo", lazo);
+  b.innerHTML = '<div class="tapa"></div><div class="cuerpo"><b><i>' + d + '</i></b></div>';
+  if (d < hoyDia) b.classList.add("abierta");
+  else if (d === hoyDia) b.classList.add("hoy");
+  else b.classList.add("cerrada");
+  b.setAttribute("aria-label", d <= hoyDia ? "Abrir caja " + d : "Caja " + d + ", todavía cerrada");
+  b.addEventListener("click", () => d <= hoyDia ? abrir(d, b) : esperar(d, b));
+  const izq = 50 + 27 * Math.sin((d - 1) * .9) + 6 * Math.sin(d * 2.3);
+  b.dataset.izq = izq;
+  b.style.left = izq + "%";
+  b.style.top = (24 + (d - 1) * FILA) + "px";
+  b.style.setProperty("--rot", (7 * Math.sin(d * 1.7)).toFixed(1) + "deg");
+  if (d === hoyDia) cajaHoy = b;
+  fachada.appendChild(b);
+}
+fachada.style.height = (24 * FILA + 110) + "px";
+
+/* Camino: línea dorada hasta hoy, punteada para lo que falta */
+function trazar() {
+  const W = fachada.clientWidth, H = fachada.clientHeight, NS = "http://www.w3.org/2000/svg";
+  const viejo = document.getElementById("camino"); if (viejo) viejo.remove();
+  const svg = document.createElementNS(NS, "svg");
+  svg.id = "camino"; svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("height", H); svg.setAttribute("aria-hidden", "true");
+  const cajas = [...fachada.querySelectorAll(".caja.pos")];
+  const pts = cajas.map(c => [W * parseFloat(c.dataset.izq) / 100, c.offsetTop + c.offsetHeight * .55]);
+  const curva = lista => lista.map((q, i) => {
+    if (i === 0) return "M" + q[0] + " " + q[1];
+    const a = lista[i - 1];
+    return "Q" + a[0] + " " + a[1] + " " + (a[0] + q[0]) / 2 + " " + (a[1] + q[1]) / 2;
+  }).join(" ") + " L" + lista[lista.length - 1][0] + " " + lista[lista.length - 1][1];
+  const trazo = (lista, atributos) => {
+    if (lista.length < 2) return;
+    const t = document.createElementNS(NS, "path");
+    t.setAttribute("d", curva(lista)); t.setAttribute("fill", "none"); t.setAttribute("stroke-linecap", "round");
+    for (const k in atributos) t.setAttribute(k, atributos[k]);
+    svg.appendChild(t);
+  };
+  trazo(pts, { stroke: "rgba(255,255,255,.4)", "stroke-width": 3, "stroke-dasharray": "1 11" });
+  trazo(pts.slice(0, Math.max(hoyDia, 0)), { stroke: "#f5c84c", "stroke-width": 4, opacity: .85 });
+  fachada.insertBefore(svg, fachada.firstChild);
+}
+trazar();
+addEventListener("resize", trazar);
+if (cajaHoy && !modoPrueba) setTimeout(() => cajaHoy.scrollIntoView({ behavior: sinMovimiento ? "auto" : "smooth", block: "center" }), 700);
+
+function esperar(d, b) {
+  b.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 300 });
+  aviso.textContent = "Todavía no. Esta caja se abre el " + d + " de diciembre.";
+  aviso.classList.add("ver");
+  clearTimeout(esperar.t);
+  esperar.t = setTimeout(() => aviso.classList.remove("ver"), 2200);
+}
+
+function abrir(d, b) {
+  const primera = !b.classList.contains("abierta");
+  b.classList.remove("hoy");
+  b.classList.add("abierta");
+  if (primera) { confeti(b); if (d === 24) { setTimeout(() => confeti(b), 250); setTimeout(() => confeti(b), 500); } }
+  setTimeout(() => mostrar(d), primera ? 800 : 150);
+}
+
+function mostrar(d) {
+  const x = DIAS[d] || {};
+  const nodo = document.createElement("div");
+  const p = document.createElement("p"); p.className = "num"; p.textContent = d === 0 ? "Caja de prueba" : "Día " + d; nodo.appendChild(p);
+  const h = document.createElement("h2"); h.textContent = x.titulo || ""; nodo.appendChild(h);
+  if (x.texto) { const t = document.createElement("p"); t.textContent = x.texto; nodo.appendChild(t); }
+  if (x.foto)  { const i = document.createElement("img"); i.src = x.foto; i.alt = x.titulo || ""; nodo.appendChild(i); }
+  if (x.video) { const v = document.createElement("video"); v.src = x.video; v.controls = true; nodo.appendChild(v); }
+  if (x.audio) { const a = document.createElement("audio"); a.src = x.audio; a.controls = true; nodo.appendChild(a); }
+  if (x.link)  { const l = document.createElement("a"); l.className = "boton"; l.href = x.link; l.target = "_blank"; l.rel = "noopener"; l.textContent = x.botonLink || "Abrir"; nodo.appendChild(l); }
+  contenido.replaceChildren(nodo);
+  modal.showModal();
+}
+
+document.getElementById("cerrar").addEventListener("click", () => modal.close());
+modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
+
+/* Caja de prueba: se puede abrir las veces que quieras */
+DIAS[0] = { titulo: "Empezó diciembre!", texto: "Otro diciembre junto a vos. El primer regalo vale por un heladito 🥰"  };
+if (CAJA_PRUEBA) {
+  const pr = document.getElementById("prueba"), cp = document.createElement("button");
+  cp.className = "caja hoy"; cp.style.setProperty("--c", "#c8283c"); cp.style.setProperty("--lazo", "#f5c84c");
+  cp.innerHTML = '<div class="tapa"></div><div class="cuerpo"><b><i>?</i></b></div>';
+  cp.setAttribute("aria-label", "Caja de prueba");
+  const tx = document.createElement("span"); tx.textContent = "Caja de prueba: tocala para ver cómo se abre";
+  pr.append(cp, tx);
+  let abierta = false;
+  cp.addEventListener("click", () => {
+    if (abierta) return; abierta = true;
+    cp.classList.remove("hoy"); cp.classList.add("abierta"); confeti(cp);
+    setTimeout(() => mostrar(0), 800);
+  });
+  modal.addEventListener("close", () => { if (abierta) { abierta = false; cp.classList.remove("abierta"); cp.classList.add("hoy"); } });
+}
+
+/* Música: villancico sintetizado (Jingle Bells, dominio público) o tu archivo de MUSICA */
+const botonMusica = document.getElementById("musica");
+const MELODIA = [[659,1],[659,1],[659,2],[659,1],[659,1],[659,2],[659,1],[784,1],[523,1.5],[587,.5],[659,4],
+  [698,1],[698,1],[698,1.5],[698,.5],[698,1],[659,1],[659,1],[659,.5],[659,.5],[784,1],[784,1],[698,1],[587,1],[523,4]];
+const T = .27;
+let ctxA, sonando = false, manual = false, siguiente = 0, audioEl;
+function nota(f, t, d) {
+  const g = ctxA.createGain(); g.connect(master);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .01);
+  g.gain.exponentialRampToValueAtTime(.001, t + Math.max(d, .45));
+  [["triangle", f, 1], ["sine", f * 2, .35]].forEach(([tipo, fr, vol]) => {
+    const o = ctxA.createOscillator(), gv = ctxA.createGain();
+    o.type = tipo; o.frequency.value = fr; gv.gain.value = vol; o.connect(gv); gv.connect(g);
+    o.start(t); o.stop(t + Math.max(d, .45) + .1);
+  });
+}
+let master;
+function programar() {
+  if (!ctxA || ctxA.state !== "running") return;
+  while (siguiente < ctxA.currentTime + .6) {
+    for (const [f, b] of MELODIA) { nota(f, siguiente, b * T); siguiente += b * T; }
+    siguiente += T * 3;
+  }
+}
+function iniciarMusica() {
+  if (MUSICA) { audioEl = audioEl || Object.assign(new Audio(MUSICA), { loop: true, volume: .5 }); audioEl.play().catch(() => {}); }
+  else {
+    if (!ctxA) {
+      ctxA = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctxA.createGain(); master.gain.value = .12; master.connect(ctxA.destination);
+      siguiente = ctxA.currentTime + .1; setInterval(programar, 250);
+    }
+    ctxA.resume();
+  }
+  sonando = true; botonMusica.classList.remove("off"); botonMusica.setAttribute("aria-pressed", "true");
+}
+function pausarMusica() {
+  if (audioEl) audioEl.pause();
+  if (ctxA) ctxA.suspend();
+  sonando = false; botonMusica.classList.add("off"); botonMusica.setAttribute("aria-pressed", "false");
+}
+botonMusica.addEventListener("click", () => { manual = true; sonando ? pausarMusica() : iniciarMusica(); });
+/* Los navegadores no dejan sonar solos: arranca con el primer toque en la página */
+function primerToque(e) {
+  if (e.target.closest("#musica")) return;
+  removeEventListener("pointerdown", primerToque);
+  if (!manual) iniciarMusica();
+}
+addEventListener("pointerdown", primerToque);
+
+/* Confeti al abrir una caja */
+function confeti(el) {
+  if (sinMovimiento) return;
+  const r = el.getBoundingClientRect();
+  const x0 = r.left + r.width / 2, y0 = r.top + r.height * 0.35;
+  const colores = ["#c8283c", "#f5c84c", "#5ee08f", "#6db8ff", "#f7f9ff", "#ff6b7a"];
+  for (let i = 0; i < 36; i++) {
+    const s = document.createElement("div");
+    s.className = "confeti";
+    s.style.background = colores[i % colores.length];
+    document.body.appendChild(s);
+    const dx = (Math.random() - .5) * 320, alto = 90 + Math.random() * 140, caida = 120 + Math.random() * 160, giro = Math.random() * 900 - 450;
+    s.animate([
+      { transform: `translate(${x0}px,${y0}px) rotate(0)`, opacity: 1 },
+      { transform: `translate(${x0 + dx * .6}px,${y0 - alto}px) rotate(${giro * .5}deg)`, opacity: 1, offset: .4 },
+      { transform: `translate(${x0 + dx}px,${y0 + caida}px) rotate(${giro}deg)`, opacity: 0 }
+    ], { duration: 1100 + Math.random() * 700, easing: "ease-out" }).onfinish = () => s.remove();
+  }
+}
+
+/* Papá Noel: cruza de izquierda a derecha y de derecha a izquierda, cada vez a otra altura */
+(function () {
+  if (sinMovimiento) return;
+  const el = document.getElementById("santa");
+  let haciaDerecha = true;
+  function pasada() {
+    const w = el.offsetWidth;
+    el.style.top = (6 + Math.random() * 52) + "vh";
+    el.firstElementChild.style.scale = haciaDerecha ? "1 1" : "-1 1";
+    const ini = haciaDerecha ? -w * 1.1 : innerWidth + w * .1;
+    const fin = haciaDerecha ? innerWidth + w * .1 : -w * 1.1;
+    el.animate([{ transform: "translateX(" + ini + "px)" }, { transform: "translateX(" + fin + "px)" }],
+      { duration: 15000 + Math.random() * 5000, easing: "linear" }).onfinish = () => {
+        haciaDerecha = !haciaDerecha;
+        setTimeout(pasada, 5000 + Math.random() * 8000);
+      };
+  }
+  setTimeout(pasada, 3000);
+})();
+
+/* Nieve de fondo */
+(function () {
+  const cv = document.getElementById("nieve"), ctx = cv.getContext("2d");
+  let w, h, copos = [];
+  function medir() { w = cv.width = innerWidth; h = cv.height = innerHeight; }
+  medir(); addEventListener("resize", medir);
+  const n = sinMovimiento ? 0 : (innerWidth < 600 ? 60 : 120);
+  for (let i = 0; i < n; i++) copos.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 3, v: .4 + Math.random() * 1.1, f: Math.random() * 6.28 });
+  (function paso() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    for (const c of copos) {
+      c.y += c.v; c.f += .015; c.x += Math.sin(c.f) * .5;
+      if (c.y > h + 5) { c.y = -5; c.x = Math.random() * w; }
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 6.28); ctx.fill();
+    }
+    requestAnimationFrame(paso);
+  })();
+})();
+</script>
+</body>
+</html>
