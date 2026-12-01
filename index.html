@@ -152,7 +152,7 @@ dialog::backdrop{background:rgba(3,12,14,.82)}
 const NOMBRE = "Amor";          // cómo le decís
 const ANIO   = 2026;            // año del calendario (se habilita del 1 al 24 de diciembre)
 const MUSICA = "";              // opcional: tu propia canción, ej. "media/navidad.mp3". Vacío = usa un villancico incluido
-const CAJA_PRUEBA = true;       // poné false para sacar la caja de prueba antes de mandárselo
+const CAJA_PRUEBA = false;       // poné false para sacar la caja de prueba antes de mandárselo
 
 /* Cada día puede tener: titulo, texto, foto, audio, video, link y botonLink.
    Las fotos/audios/videos van en la carpeta "media" junto a este archivo.
@@ -297,6 +297,7 @@ document.getElementById("cerrar").addEventListener("click", () => modal.close())
 modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
 
 /* Caja de prueba: se puede abrir las veces que quieras */
+
 DIAS[0] = { titulo: "Empezó diciembre!", texto: "Otro diciembre junto a vos. El primer regalo vale por un heladito 🥰"  };
 if (CAJA_PRUEBA) {
   const pr = document.getElementById("prueba"), cp = document.createElement("button");
