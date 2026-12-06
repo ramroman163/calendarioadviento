@@ -64,6 +64,11 @@ dialog::backdrop{background:rgba(3,12,14,.82)}
 .musica.off{opacity:.55;text-decoration:line-through}
 .prueba{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;max-width:260px;margin:0 auto 24px;text-align:center;font-size:15px;opacity:.95}
 .prueba .caja{width:96px}
+.grinchbtn{display:block;margin:8px auto 0;width:170px;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.grinchbtn svg{display:block;width:100%}
+.grinchbtn:disabled{cursor:default}
+.barra{height:10px;border-radius:6px;background:#e5dccb;overflow:hidden;margin:10px 0 4px}
+.barra i{display:block;height:100%;width:0;background:var(--verde);transition:width .2s}
 .final{position:relative;z-index:1;text-align:center;max-width:460px;margin:34px auto 0}
 .final svg{width:min(78vw,300px);display:block;margin:0 auto;filter:brightness(.55) saturate(.6);transition:filter 1.4s;overflow:visible}
 .final.encendido svg{filter:none}
@@ -98,6 +103,18 @@ dialog::backdrop{background:rgba(3,12,14,.82)}
     <circle cx="19" cy="30" r="10" fill="#8a5a3c"/><ellipse cx="47" cy="33" rx="11" ry="12" fill="#e03a4e"/>
     <circle cx="47" cy="17" r="6" fill="#f2c6a0"/><path d="M41 18Q47 31 53 18Z" fill="#fff"/>
     <path d="M40 14Q47 -4 55 9L59 15Z" fill="#c8283c"/><rect x="40" y="12" width="14" height="4" rx="2" fill="#fff"/><circle cx="59" cy="15" r="3" fill="#fff"/></symbol>
+      <symbol id="grinch" viewBox="0 0 140 144">
+    <ellipse cx="60" cy="130" rx="32" ry="15" fill="#5aa83c"/>
+    <ellipse cx="60" cy="74" rx="43" ry="40" fill="#6fbf4a"/>
+    <path d="M24 42Q38 2 88 6Q76 22 98 42Z" fill="#c8283c"/><rect x="20" y="38" width="82" height="12" rx="6" fill="#fff"/><circle cx="90" cy="8" r="8" fill="#fff"/>
+    <ellipse cx="44" cy="68" rx="11" ry="9" fill="#ffe36a"/><ellipse cx="76" cy="68" rx="11" ry="9" fill="#ffe36a"/>
+    <ellipse cx="46" cy="69" rx="2.4" ry="7" fill="#1a1a1a"/><ellipse cx="74" cy="69" rx="2.4" ry="7" fill="#1a1a1a"/>
+    <path d="M28 54L54 63M92 54L66 63" stroke="#2c4a14" stroke-width="5" stroke-linecap="round"/>
+    <path d="M28 88Q60 122 92 88Q60 100 28 88Z" fill="#3a0f12"/>
+    <path d="M40 94l4 6 4-4 4 7 4-6 4 6 4-7 4 4 4-6" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <ellipse cx="110" cy="116" rx="21" ry="24" fill="#8a5a3c"/><path d="M99 94Q110 84 121 94" stroke="#f5c84c" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <rect x="104" y="82" width="12" height="10" rx="2" fill="#ff6b7a"/>
+    <ellipse cx="92" cy="108" rx="10" ry="8" fill="#6fbf4a"/></symbol>
 </defs></svg>
 <canvas id="nieve" aria-hidden="true"></canvas>
 <div id="santa" aria-hidden="true"><svg viewBox="0 0 330 80">
@@ -162,9 +179,9 @@ const DIAS = {
   2:  { titulo: "Uno de los dibujitos que te hice", texto: "Vale por una merienda juntos.", foto: "media/fotocorazon.jpeg" },
   3:  { titulo: "Voucher en Todomoda", texto: "$6000 para gastar (hablar con tu novio 😘)"},
   4:  { titulo: "Vale por un chocolate a elección", texto: "El que vos quieras" },
-  5:  { titulo: "Vale por un chocolate a elección", texto: "El que vos quieras" },
-  6:  { titulo: "Foto del año: enero", texto: "", foto: "" },
-  7:  { titulo: "Foto del año: febrero", texto: "", foto: "" },
+  5:  { titulo: "Vale por 10 minutos de cosquis", texto: "y otro chocolate a elección 🍫" },
+  6:  { titulo: "Vale por salida al jardín japonés", texto: "🏯🍢🍣", foto: "media/arboljapon.jpg" },
+  7:  { titulo: "Vale por un sushi con tu amor", texto: "Ñam", foto: "media/sushi.jpg", grinch: true},
   8:  { titulo: "Foto del año: marzo", texto: "", foto: "" },
   9:  { titulo: "Foto del año: abril", texto: "", foto: "" },
   10: { titulo: "Foto del año: mayo", texto: "", foto: "" },
@@ -281,6 +298,7 @@ function abrir(d, b) {
 
 function mostrar(d) {
   const x = DIAS[d] || {};
+  if (x.grinch && !recuperado(d)) return grinch(d);
   const nodo = document.createElement("div");
   const p = document.createElement("p"); p.className = "num"; p.textContent = d === 0 ? "Caja de prueba" : "Día " + d; nodo.appendChild(p);
   const h = document.createElement("h2"); h.textContent = x.titulo || ""; nodo.appendChild(h);
@@ -290,11 +308,50 @@ function mostrar(d) {
   if (x.audio) { const a = document.createElement("audio"); a.src = x.audio; a.controls = true; nodo.appendChild(a); }
   if (x.link)  { const l = document.createElement("a"); l.className = "boton"; l.href = x.link; l.target = "_blank"; l.rel = "noopener"; l.textContent = x.botonLink || "Abrir"; nodo.appendChild(l); }
   contenido.replaceChildren(nodo);
-  modal.showModal();
+  if (!modal.open) modal.showModal();
 }
 
 document.getElementById("cerrar").addEventListener("click", () => modal.close());
 modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
+
+/* Grinch: en los días con grinch: true hay que tocarlo varias veces para recuperar el regalo */
+const TOQUES = 6;
+const recuperadosAhora = new Set();
+const claveGrinch = d => "grinch-" + ANIO + "-" + d;
+function recuperado(d) {
+  if (recuperadosAhora.has(d)) return true;
+  if (modoPrueba) return false;
+  try { return localStorage.getItem(claveGrinch(d)) === "1"; } catch (e) { return false; }
+}
+function grinch(d) {
+  const x = DIAS[d] || {};
+  const nodo = document.createElement("div");
+  const p = document.createElement("p"); p.className = "num"; p.textContent = "Día " + d;
+  const h = document.createElement("h2"); h.textContent = "¡El Grinch se robó el regalo!";
+  const t = document.createElement("p"); t.textContent = x.grinchTexto || "Tocalo varias veces para que suelte la bolsa.";
+  const bt = document.createElement("button"); bt.className = "grinchbtn"; bt.setAttribute("aria-label", "Tocar al Grinch");
+  bt.innerHTML = '<svg viewBox="0 0 140 144" aria-hidden="true"><use href="#grinch"/></svg>';
+  const barra = document.createElement("div"); barra.className = "barra";
+  const rel = document.createElement("i"); barra.appendChild(rel);
+  nodo.append(p, h, t, bt, barra);
+  contenido.replaceChildren(nodo);
+  if (!modal.open) modal.showModal();
+  if (!sinMovimiento) bt.animate([{ transform: "translateY(40px) scale(.6)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 450, easing: "cubic-bezier(.3,1.5,.5,1)" });
+  let toques = 0;
+  bt.addEventListener("click", () => {
+    toques++;
+    rel.style.width = (toques / TOQUES * 100) + "%";
+    if (!sinMovimiento) bt.animate([{ transform: "rotate(0)" }, { transform: "rotate(-8deg) translateX(-6px)" }, { transform: "rotate(8deg) translateX(6px)" }, { transform: "rotate(0)" }], { duration: 250 });
+    if (toques === Math.ceil(TOQUES / 2)) t.textContent = "¡Casi! Seguí tocando.";
+    if (toques >= TOQUES) {
+      bt.disabled = true; t.textContent = "¡Soltó la bolsa!";
+      recuperadosAhora.add(d);
+      try { localStorage.setItem(claveGrinch(d), "1"); } catch (e) {}
+      confeti(bt);
+      setTimeout(() => mostrar(d), 700);
+    }
+  });
+}
 
 /* Caja de prueba: se puede abrir las veces que quieras */
 
